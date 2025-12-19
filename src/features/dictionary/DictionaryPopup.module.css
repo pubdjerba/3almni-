@@ -1,0 +1,98 @@
+.popupOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.popupContent {
+    background: white;
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    width: 300px;
+    box-shadow: var(--shadow-lg);
+    border: 2px solid var(--color-primary);
+}
+
+.popupHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.popupHeader h3 {
+    margin: 0;
+    color: var(--color-secondary-dark);
+    text-transform: capitalize;
+}
+
+.closeBtn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #999;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.inputGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.inputGroup label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #666;
+}
+
+.inputWithAction {
+    position: relative;
+}
+
+textarea,
+input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: var(--radius-sm);
+    box-sizing: border-box;
+}
+
+.actionBtn {
+    position: absolute;
+    right: 5px;
+    top: 5px;
+    background: var(--color-secondary);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 4px;
+    cursor: pointer;
+}
+
+.saveBtn {
+    background-color: var(--color-primary);
+    color: var(--color-text);
+    border: none;
+    padding: 0.75rem;
+    border-radius: var(--radius-full);
+    font-weight: 700;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}

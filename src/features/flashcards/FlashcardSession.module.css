@@ -1,0 +1,160 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+.card {
+    width: 100%;
+    height: 300px;
+    background-color: transparent;
+    perspective: 1000px;
+    cursor: pointer;
+    margin-bottom: 2rem;
+}
+
+.cardFront,
+.cardBack {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem;
+    transition: transform 0.6s;
+    box-sizing: border-box;
+    border: 4px solid var(--color-primary);
+}
+
+.cardBack {
+    transform: rotateY(180deg);
+    background: #fdfdfd;
+    border-color: var(--color-secondary);
+}
+
+.flipped .cardFront {
+    transform: rotateY(180deg);
+}
+
+.flipped .cardBack {
+    transform: rotateY(0deg);
+}
+
+.cardFront h2 {
+    font-size: 3rem;
+    color: var(--color-text);
+    margin-bottom: 1rem;
+}
+
+.hint {
+    color: #adb5bd;
+    font-size: 0.9rem;
+}
+
+.definition {
+    font-size: 1.25rem;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+    color: var(--color-text);
+}
+
+.example {
+    font-style: italic;
+    color: var(--color-text-muted);
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+}
+
+.actions {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+    justify-content: center;
+}
+
+.actionsPlaceholder {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.btnShow {
+    background-color: var(--color-primary);
+    color: var(--color-text);
+    border: none;
+    padding: 1rem 3rem;
+    border-radius: var(--radius-full);
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+}
+
+.btnHard,
+.btnGood,
+.btnEasy {
+    flex: 1;
+    padding: 1rem;
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+.btnHard {
+    background-color: #ffc9c9;
+    color: #c92a2a;
+}
+
+.btnGood {
+    background-color: #ffec99;
+    color: #e67700;
+}
+
+.btnEasy {
+    background-color: #b2f2bb;
+    color: #2b8a3e;
+}
+
+.btnHard:active,
+.btnGood:active,
+.btnEasy:active {
+    transform: scale(0.95);
+}
+
+.finishedCard {
+    text-align: center;
+    background: white;
+    padding: 3rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+.restartBtn {
+    margin-top: 1rem;
+    background-color: var(--color-secondary);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 2rem auto 0;
+}

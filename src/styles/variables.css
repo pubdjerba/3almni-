@@ -1,0 +1,52 @@
+:root {
+  /* Primary Colors */
+  --color-primary: #FFD43B; /* Sun Yellow */
+  --color-primary-dark: #FCC419;
+  --color-secondary: #4dabf7; /* Sky Blue */
+  --color-secondary-dark: #339af0;
+  --color-accent: #69db7c; /* Apple Green */
+  --color-accent-dark: #51cf66;
+  
+  /* Text & Background */
+  --color-bg: #f8f9fa;
+  --color-bg-card: #ffffff;
+  --color-text: #343a40;
+  --color-text-muted: #868e96;
+
+  /* Feedback */
+  --color-success: #69db7c;
+  --color-warning: #ffd43b;
+  --color-error: #ff8787;
+
+  /* Spacing & Radius */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 9999px;
+  
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.05);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+
+  /* Fonts */
+  --font-family: 'Comic Neue', 'Nunito', sans-serif;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  margin-top: 0;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
