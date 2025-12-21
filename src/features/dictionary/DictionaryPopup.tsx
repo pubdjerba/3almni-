@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { X, Search, Save } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Save } from 'lucide-react';
 import { dictionaryService } from './dictionaryService';
+import { useAuth } from '../../context/AuthContext';
 import styles from './DictionaryPopup.module.css';
 
 interface DictionaryPopupProps {
@@ -12,38 +13,54 @@ interface DictionaryPopupProps {
 }
 
 export const DictionaryPopup: React.FC<DictionaryPopupProps> = ({ word, context, sourceTextId, onClose, onSaved }) => {
+    const { user } = useAuth();
     const [definition, setDefinition] = useState('');
     const [synonym] = useState('');
     const [example, setExample] = useState('');
+    const [existingEntryId, setExistingEntryId] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
-    const handleLookup = async () => {
-        setLoading(true);
-        const data = await dictionaryService.lookupWord(word);
-        setLoading(false);
-
-        if (data && data.length > 0) {
-            const firstDef = data[0].meanings[0]?.definitions[0]?.definition;
-            if (firstDef) setDefinition(firstDef);
-            // Simplify logic for MVP
-        } else {
-            setDefinition("Désolé, pas de définition trouvée.");
-        }
-    };
+    useEffect(() => {
+        const loadExisting = async () => {
+            if (!user || !word) return;
+            try {
+                const existing = await dictionaryService.getEntryByTerm(user.uid, word);
+                if (existing) {
+                    setDefinition(existing.definition);
+                    setExample(existing.example || '');
+                    setExistingEntryId(existing.id);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        };
+        loadExisting();
+    }, [word, user]);
 
     const handleSave = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!user) return;
+
         setLoading(true);
         try {
-            await dictionaryService.addEntry({
-                term: word,
-                type: 'word', // Default
-                definition,
-                synonym,
-                example: example || context, // Use context as fallback example
-                sourceTextId
-            });
+            if (existingEntryId) {
+                await dictionaryService.updateEntry(existingEntryId, {
+                    definition,
+                    example: example || context, // Mettre à jour l'exemple si vide
+                });
+            } else {
+                await dictionaryService.addEntry(user.uid, {
+                    term: word,
+                    type: 'word',
+                    definition,
+                    synonym,
+                    example: example || context,
+                    sourceTextId
+                });
+            }
             onSaved(word);
+            // Ne pas fermer immédiatement pour montrer la confirmation visuelle si besoin, 
+            // mais ici on ferme pour la fluidité.
             onClose();
         } catch (error) {
             console.error(error);
@@ -56,38 +73,30 @@ export const DictionaryPopup: React.FC<DictionaryPopupProps> = ({ word, context,
         <div className={styles.popupOverlay}>
             <div className={styles.popupContent}>
                 <div className={styles.popupHeader}>
-                    <h3>{word}</h3>
+                    <h3>{word} {existingEntryId && <span style={{ fontSize: '0.8em', color: '#888', fontWeight: 'normal' }}>(Modification)</span>}</h3>
                     <button onClick={onClose} className={styles.closeBtn}><X size={18} /></button>
                 </div>
 
                 <form onSubmit={handleSave} className={styles.form}>
                     <div className={styles.inputGroup}>
-                        <label>Définition</label>
+                        <label>Définition / Explication</label>
                         <div className={styles.inputWithAction}>
                             <textarea
                                 value={definition}
                                 onChange={e => setDefinition(e.target.value)}
-                                placeholder="Explication..."
-                                rows={3}
+                                placeholder="Écrivez votre explication ici..."
+                                rows={4}
+                                autoFocus
                             />
-                            <button type="button" onClick={handleLookup} title="Chercher dico" className={styles.actionBtn}>
-                                <Search size={16} />
-                            </button>
                         </div>
                     </div>
 
-                    <div className={styles.inputGroup}>
-                        <label>Exemple</label>
-                        <input
-                            value={example}
-                            onChange={e => setExample(e.target.value)}
-                            placeholder={context}
-                        />
+                    <div className={styles.footerActions}>
+                        <button type="submit" className={styles.saveBtn} disabled={loading}>
+                            <Save size={16} />
+                            {loading ? 'Sauvegarde...' : 'Enregistrer'}
+                        </button>
                     </div>
-
-                    <button type="submit" disabled={loading} className={styles.saveBtn}>
-                        <Save size={16} /> Enregistrer
-                    </button>
                 </form>
             </div>
         </div>

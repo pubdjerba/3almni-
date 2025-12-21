@@ -1,83 +1,183 @@
 import React, { useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Plus, Edit2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import type { Text } from '../../types';
 import { textService } from './textService';
 import { AddTextModal } from './AddTextModal';
+import { EditTextModal } from './EditTextModal';
 import styles from './Library.module.css';
 import { useAuth } from '../../context/AuthContext';
 
-const Library: React.FC = () => {
-    const { user, loading: authLoading } = useAuth();
+export const LibraryFeature: React.FC = () => {
+    const { user } = useAuth();
+    const navigate = useNavigate();
     const [texts, setTexts] = useState<Text[]>([]);
-    const [showModal, setShowModal] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [editingText, setEditingText] = useState<Text | null>(null);
+    const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
 
-    // Function to load texts
     const loadTexts = async () => {
         if (!user) return;
         try {
-            setLoading(true);
-            const data = await textService.getTexts(user.uid);
-            setTexts(data);
+            const fetchedTexts = await textService.getTexts(user.uid);
+            setTexts(fetchedTexts);
         } catch (err) {
-            console.error(err);
+            console.error("Error loading texts:", err);
         } finally {
             setLoading(false);
         }
     };
 
     useEffect(() => {
-        if (!authLoading && user) {
-            loadTexts();
-        } else if (!authLoading && !user) {
-            setLoading(false); // No user, stop loading
+        loadTexts();
+    }, [user]);
+
+    const handleDragStart = (index: number) => {
+        setDraggedIndex(index);
+    };
+
+    const handleDrop = async (index: number) => {
+        if (draggedIndex === null || draggedIndex === index) {
+            setDraggedIndex(null);
+            return;
         }
-    }, [user, authLoading]);
+
+        const newTexts = [...texts];
+        const [movedItem] = newTexts.splice(draggedIndex, 1);
+        newTexts.splice(index, 0, movedItem);
+
+        // Optimistic update
+        setTexts(newTexts);
+        setDraggedIndex(null);
+
+        // Update positions in backend
+        try {
+            const updates = newTexts.map((text, idx) =>
+                textService.updateTextPosition(text.id, idx)
+            );
+            await Promise.all(updates);
+        } catch (err) {
+            console.error("Error updating positions:", err);
+            // Revert on error would go here if needed
+            loadTexts();
+        }
+    };
+
+    const handleDragEnd = () => {
+        setDraggedIndex(null);
+    };
 
     return (
-        <div className={styles.libraryContainer}>
-            <header className={styles.libraryHeader}>
-                <h2>Mes Textes 📚</h2>
+        <div className={styles.container}>
+            <header className={styles.header}>
+                <h1 className={styles.title}>Ma Bibliothèque</h1>
                 <button
-                    className={styles.primaryButton}
-                    onClick={() => setShowModal(true)}
-                    style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+                    className={styles.addBtn}
+                    onClick={() => setIsAddModalOpen(true)}
                 >
-                    <Plus size={20} /> Ajouter un texte
+                    <Plus size={20} />
+                    <span>Ajouter</span>
                 </button>
             </header>
 
+            <section className={styles.greeting}>
+                <h2>Bonjour {user?.displayName?.split(' ')[0] || 'Apprenti'} ! 👋</h2>
+                <p>C'est un super jour pour lire et apprendre de nouveaux mots.</p>
+            </section>
+
             {loading ? (
-                <p>Chargement...</p>
-            ) : texts.length === 0 ? (
-                <div style={{ textAlign: 'center', margin: '4rem 0', color: 'var(--color-text-muted)' }}>
-                    <p>Pas encore de textes. Ajoute ton premier !</p>
+                <div className={styles.libraryGrid}>
+                    {[1, 2, 3].map(i => (
+                        <div key={i} className={styles.skeletonCard}>
+                            <div className={styles.shimmer}></div>
+                            <div className={styles.skeletonTitle}></div>
+                            <div className={styles.skeletonText}></div>
+                            <div className={styles.skeletonText}></div>
+                            <div className={styles.skeletonFooter}></div>
+                        </div>
+                    ))}
                 </div>
             ) : (
                 <div className={styles.libraryGrid}>
-                    {texts.map((text) => (
-                        <Link to={`/read/${text.id}`} key={text.id} className={styles.textCard}>
-                            <h3 className={styles.cardTitle}>{text.title}</h3>
-                            <p className={styles.cardPreview}>
-                                {text.content.substring(0, 150)}...
-                            </p>
-                            <div className={styles.cardFooter}>
-                                Ajouté le {new Date(text.createdAt).toLocaleDateString()}
+                    {texts.length === 0 ? (
+                        <div className={styles.emptyState}>
+                            <p>Ta bibliothèque est vide. Ajoute ton premier texte !</p>
+                        </div>
+                    ) : (
+                        texts.map((text, index) => (
+                            <div
+                                key={text.id}
+                                className={`${styles.textCardContainer} ${draggedIndex === index ? styles.dragging : ''}`}
+                                draggable={true}
+                                onDragStart={(e) => {
+                                    handleDragStart(index);
+                                    e.dataTransfer.effectAllowed = 'move';
+                                    e.dataTransfer.setData('text/plain', index.toString());
+                                }}
+                                onDragOver={(e) => {
+                                    e.preventDefault();
+                                    e.dataTransfer.dropEffect = 'move';
+                                }}
+                                onDrop={(e) => {
+                                    e.preventDefault();
+                                    handleDrop(index);
+                                }}
+                                onDragEnd={handleDragEnd}
+                                onClick={() => {
+                                    if (draggedIndex === null) {
+                                        navigate(`/read/${text.id}`);
+                                    }
+                                }}
+                            >
+                                <div className={styles.textCard}>
+                                    <h3 className={styles.cardTitle}>{text.title}</h3>
+                                    <p className={styles.cardPreview}>
+                                        {text.content.replace(/<[^>]*>/g, ' ').substring(0, 150)}...
+                                    </p>
+                                    <div className={styles.cardFooter}>
+                                        {new Date(text.createdAt).toLocaleDateString()}
+                                    </div>
+                                </div>
+
+                                <button
+                                    className={styles.editCardBtn}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setEditingText(text);
+                                    }}
+                                    title="Modifier"
+                                >
+                                    <Edit2 size={12} />
+                                </button>
                             </div>
-                        </Link>
-                    ))}
+                        ))
+                    )}
                 </div>
             )}
 
-            {showModal && (
+            {isAddModalOpen && (
                 <AddTextModal
-                    onClose={() => setShowModal(false)}
-                    onSuccess={loadTexts}
+                    onClose={() => setIsAddModalOpen(false)}
+                    onSuccess={() => {
+                        setIsAddModalOpen(false);
+                        loadTexts();
+                    }}
+                />
+            )}
+
+            {editingText && (
+                <EditTextModal
+                    text={editingText}
+                    onClose={() => setEditingText(null)}
+                    onSuccess={() => {
+                        setEditingText(null);
+                        loadTexts();
+                    }}
                 />
             )}
         </div>
     );
 };
 
-export default Library;
+export default LibraryFeature;

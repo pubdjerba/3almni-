@@ -18,16 +18,38 @@ export const AddTextModal: React.FC<AddTextModalProps> = ({ onClose, onSuccess }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!title || !content || !user) return;
+
+        if (!user) {
+            alert("Tu dois être connecté pour ajouter un texte.");
+            return;
+        }
+
+        if (!content.trim()) {
+            alert("Merci de remplir le contenu du texte.");
+            return;
+        }
 
         setLoading(true);
         try {
-            await textService.addText(user.uid, title, content);
+            console.log("Submit text by user:", user.uid);
+            const textId = await textService.addText(user.uid, title.trim(), content.trim());
+
+            // Lancer l'analyse grammaticale en arrière-plan sans bloquer l'utilisateur
+            textService.analyzeAndStoreGrammar(textId);
+
             onSuccess();
             onClose();
-        } catch (error) {
-            alert("Erreur lors de l'ajout du texte");
-            console.error(error);
+        } catch (error: any) {
+            console.error("DEBUG: Modal handle submit error", error);
+
+            const isIndexErr = error.message?.includes('requires an index') || error.code === 'failed-precondition';
+
+            if (isIndexErr) {
+                alert("Action requise : Firestore a besoin d'un index pour trier vos textes. \n\n1. Cliquez sur le lien bleu dans l'erreur console (F12) ou sur votre capture d'écran.\n2. Cliquez sur 'Créer'.\n3. Réessayez dans 2 minutes.\n\nEn attendant, j'ai activé un mode de secours pour vous permettre d'ajouter le texte.");
+                // Optionnel : on ferme la modal car le fallback a peut-être déjà échoué pour le calcul de position mais on veut que l'user réessaie
+            } else {
+                alert("Erreur lors de l'ajout du texte : " + (error.message || "Erreur inconnue"));
+            }
         } finally {
             setLoading(false);
         }
@@ -66,8 +88,7 @@ export const AddTextModal: React.FC<AddTextModalProps> = ({ onClose, onSuccess }
                             id="title"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
-                            placeholder="Ex: Le petit chaperon rouge"
-                            required
+                            placeholder="Optionnel (ex: Le petit chaperon rouge)"
                         />
                     </div>
 

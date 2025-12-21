@@ -1,4 +1,4 @@
-/* Existing styles... append these */
+/* Existing styles... */
 
 .title {
     font-size: 1.5rem;
@@ -32,6 +32,83 @@
     box-shadow: var(--shadow-sm);
 }
 
+/* Reader Settings Styles */
+.readerSettings {
+    display: flex;
+    gap: 0.5rem;
+    background: white;
+    padding: 0.25rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid #d1d5db;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.settingGroup {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-right: 1px solid #e5e7eb;
+}
+
+.settingGroup:last-child {
+    border-right: none;
+}
+
+.settingLabel {
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: #6b7280;
+    min-width: 16px;
+    text-align: center;
+    user-select: none;
+}
+
+.settingActions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.settingActions button {
+    background: white;
+    border: 1px solid #d1d5db;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: #374151;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.15s;
+}
+
+.settingActions button:hover:not(:disabled) {
+    background: #f3f4f6;
+    border-color: #9ca3af;
+    color: #111827;
+}
+
+.settingActions button:active:not(:disabled) {
+    background: #e5e7eb;
+}
+
+.settingActions button:disabled {
+    color: #d1d5db;
+    cursor: not-allowed;
+    background: #fafafa;
+}
+
+.readerFrame {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: var(--radius-md);
+    padding: 3rem;
+    min-height: 400px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
 /* Blank Word Styles */
 .blankContainer {
     display: inline-block;
@@ -39,25 +116,36 @@
 }
 
 .blankInput {
-    border: 2px solid var(--color-secondary);
-    border-radius: var(--radius-sm);
-    padding: 2px 4px;
+    border: none !important;
+    border-bottom: 2px solid var(--color-secondary-dark) !important;
+    border-radius: 0 !important;
+    padding: 0 5px !important;
     text-align: center;
     font-family: inherit;
     font-size: inherit;
-    color: var(--color-text);
-    background: #e7f5ff;
+    color: var(--color-secondary-dark);
+    background: none !important;
+    background-color: transparent !important;
+    min-width: 80px;
+    transition: all 0.2s;
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 .blankInput:focus {
-    outline: none;
-    border-color: var(--color-primary);
-    background: white;
+    outline: none !important;
+    background: transparent !important;
+    border-bottom-color: var(--color-primary-dark) !important;
+    box-shadow: none !important;
 }
 
 .inputError {
-    border-color: var(--color-error);
-    background: #fff5f5;
+    border-bottom-color: var(--color-error) !important;
+    background: transparent !important;
+    color: var(--color-error) !important;
+    box-shadow: none !important;
     animation: shake 0.3s;
 }
 
@@ -65,6 +153,36 @@
     color: var(--color-success);
     font-weight: bold;
     margin: 0 4px;
+    border-bottom: 2px solid transparent;
+}
+
+/* Exercise Menu Styles */
+.exerciseHeader {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #f1f3f5;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-md);
+    margin-right: 1.5rem;
+}
+
+.exerciseOption {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: white;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    transition: all 0.2s;
+}
+
+.exerciseOption.selected {
+    border-color: var(--color-secondary);
+    color: var(--color-secondary-dark);
+    background: #e7f5ff;
 }
 
 @keyframes shake {
@@ -87,9 +205,9 @@
 
 /* Re-include previous reader styles */
 .readerContainer {
-    max-width: 800px;
+    max-width: 1000px;
     margin: 0 auto;
-    padding-bottom: 4rem;
+    padding: 0 2rem 4rem 2rem;
 }
 
 .readerHeader {
@@ -98,7 +216,11 @@
     justify-content: space-between;
     margin-bottom: 2rem;
     border-bottom: 2px solid #eee;
-    padding-bottom: 1rem;
+    padding: 1rem 0;
+    position: sticky;
+    top: 0;
+    background: var(--color-bg);
+    z-index: 10;
 }
 
 .backLink {
@@ -115,19 +237,22 @@
 }
 
 .contentArea {
-    font-size: 1.4rem;
-    line-height: 1.8;
     color: #212529;
+    max-width: 800px;
+    margin: 0 auto;
+    transition: font-size 0.2s, line-height 0.2s;
+    word-spacing: 0.3em;
 }
 
 .paragraph {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.5em;
 }
 
 .word {
     cursor: pointer;
     border-radius: 4px;
-    padding: 0 1px;
+    padding: 0 4px;
+    margin-right: 0.3em;
     transition: background-color 0.2s;
     display: inline-block;
 }
@@ -136,8 +261,394 @@
     background-color: var(--color-warning);
 }
 
+.noHover .word {
+    cursor: default !important;
+}
+
+.noHover .word:hover {
+    background-color: transparent !important;
+}
+
 .word.saved {
     border-bottom: 2px solid var(--color-accent);
     font-weight: 600;
     color: var(--color-secondary-dark);
+}
+
+.word.grayed {
+    color: #cbd5e0 !important;
+    opacity: 0.4;
+}
+
+/* Flashcard / Scrambled Word Exercise */
+.flashcardContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    padding: 2rem 0;
+}
+
+.flashcard {
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 3rem;
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    border: 1px solid #e9ecef;
+}
+
+.cardProgress {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    font-weight: 600;
+}
+
+.scrambledArea {
+    text-align: center;
+}
+
+.scrambledLabel {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.scrambledWord {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: rgb(79, 70, 229);
+    letter-spacing: 0.2em;
+    word-break: break-all;
+}
+
+.inputArea {
+    width: 100%;
+}
+
+.flashcardInput {
+    width: 100%;
+    border: none;
+    border-bottom: 3px solid #dee2e6;
+    padding: 0.5rem;
+    font-size: 1.8rem;
+    text-align: center;
+    font-weight: 600;
+    color: var(--color-text);
+    transition: all 0.2s;
+    background: transparent;
+}
+
+.flashcardInput:focus {
+    outline: none;
+    border-bottom-color: var(--color-primary);
+}
+
+.inputCorrect {
+    border-bottom-color: var(--color-success) !important;
+    color: var(--color-success) !important;
+}
+
+.inputWrong {
+    border-bottom-color: var(--color-error) !important;
+    color: var(--color-error) !important;
+}
+
+.verifyButton,
+.nextButton {
+    background: var(--color-secondary);
+    color: white;
+    border: none;
+    padding: 0.8rem 2rem;
+    border-radius: var(--radius-full);
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.verifyButton:hover:not(:disabled) {
+    background: var(--color-secondary-dark);
+    transform: translateY(-2px);
+}
+
+.verifyButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.nextButton {
+    background: var(--color-success);
+}
+
+.resultArea {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+}
+
+.correctMessage {
+    color: var(--color-success);
+    font-weight: 700;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.wrongArea {
+    width: 100%;
+    text-align: center;
+}
+
+.wrongLabel {
+    color: var(--color-error);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.correctionContainer {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    word-break: break-all;
+}
+
+.charCorrect {
+    color: var(--color-success);
+}
+
+.charWrong {
+    color: var(--color-error);
+    text-decoration: underline;
+}
+
+.resetExercise {
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.emptyExercise {
+    text-align: center;
+    padding: 4rem;
+    background: #f8f9fa;
+    border-radius: var(--radius-lg);
+    color: var(--color-text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+}
+
+/* Grammar Exercise */
+.grammarExerciseContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.grammarToolbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid #e9ecef;
+}
+
+.categoryPicker {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.catBtn {
+    border: 1px solid #dee2e6;
+    background: white;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--color-text-muted);
+}
+
+.catBtn:hover {
+    background: #f1f3f5;
+}
+
+.catBtn.activeCat {
+    color: var(--color-text);
+    box-shadow: var(--shadow-sm);
+}
+
+.exerciseActions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.grammarHint {
+    font-size: 1.1rem;
+    color: #000;
+    font-weight: 700;
+    text-align: center;
+    margin: 1.5rem 0;
+    display: block;
+}
+
+.grammarContent {
+    line-height: 2.2;
+    padding: 1rem;
+    background: white;
+    border-radius: var(--radius-md);
+}
+
+.grammarWord {
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    margin: 0 1px;
+    transition: all 0.15s;
+    border: 2px solid transparent;
+}
+
+.grammarWord:hover {
+    background-color: #f1f3f5;
+}
+
+.grammarMissing {
+    border: 2px dashed #fa5252 !important;
+}
+
+.grammarWrong {
+    text-decoration: line-through;
+    opacity: 0.7;
+}
+
+.grammarLegend {
+    display: flex;
+    gap: 2rem;
+    padding: 1rem;
+    background: #fff5f5;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+}
+
+.legendItem {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.legendBox {
+    width: 20px;
+    height: 20px;
+    display: inline-block;
+    border-radius: 4px;
+}
+
+.exerciseActionsBottom {
+    display: flex;
+    justify-content: center;
+    padding: 2rem 0;
+    border-top: 1px solid #eee;
+    margin-top: 1rem;
+}
+
+.verifyButtonLarge {
+    background-color: var(--color-secondary);
+    color: white;
+    border: none;
+    padding: 1rem 3rem;
+    border-radius: var(--radius-pill);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.verifyButtonLarge:hover {
+    background-color: var(--color-secondary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.verifyButtonLarge:active {
+    transform: translateY(0);
+}
+
+.grammarResultsCard {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    margin: 2rem 0;
+    border: 1px solid #e9ecef;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.resultsScore {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.scoreCircle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.scoreValue {
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.scoreText h4 {
+    margin: 0 0 0.5rem 0;
+    color: var(--color-primary-dark);
+    font-size: 1.4rem;
+}
+
+.scoreText p {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--color-text);
+}
+
+.mistakeNote {
+    color: #fa5252 !important;
+    font-size: 0.9rem !important;
+    margin-top: 0.5rem !important;
+    font-weight: 500;
 }

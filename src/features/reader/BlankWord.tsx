@@ -6,28 +6,38 @@ import styles from './Reader.module.css';
 interface BlankWordProps {
     word: string;
     onSuccess: () => void;
+    onResult?: (isCorrect: boolean) => void;
+    triggerCheck?: boolean;
 }
 
-export const BlankWord: React.FC<BlankWordProps> = ({ word, onSuccess }) => {
+export const BlankWord: React.FC<BlankWordProps> = ({ word, onSuccess, onResult, triggerCheck }) => {
     const [input, setInput] = useState('');
     const [status, setStatus] = useState<'idle' | 'correct' | 'incorrect'>('idle');
     const [showHint] = useState(false);
 
-    const checkAnswer = async () => {
+    React.useEffect(() => {
+        if (triggerCheck && status === 'idle' && input.trim()) {
+            checkAnswer();
+        } else if (!triggerCheck && status === 'incorrect') {
+            setStatus('idle');
+        }
+    }, [triggerCheck]);
+
+    const checkAnswer = () => {
         const cleanInput = input.trim().toLowerCase();
         const cleanWord = word.trim().toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, "");
 
-        // Simple check
-        if (cleanInput === cleanWord) {
+        const isCorrect = cleanInput === cleanWord;
+
+        if (isCorrect) {
             setStatus('correct');
-            // Update SM-2: Easy (5)
-            // Note: We need wordId here ideally, but we only have term. 
-            // This is a limitation of current architecture. 
-            // For MVP, we skip SM-2 update from here OR 
-            // we need to pass dictionaryEntry to BlankWord, not just string.
             onSuccess();
         } else {
             setStatus('incorrect');
+        }
+
+        if (onResult) {
+            onResult(isCorrect);
         }
     };
 
@@ -49,8 +59,8 @@ export const BlankWord: React.FC<BlankWordProps> = ({ word, onSuccess }) => {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={showHint ? word[0] + '...' : '?'}
-                style={{ width: `${Math.max(word.length * 10, 40)}px` }}
+                placeholder={showHint ? word[0] + '...' : ''}
+                style={{ width: `${Math.max(word.length * 12 + 20, 100)}px` }}
             />
         </span>
     );

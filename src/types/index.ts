@@ -3,7 +3,12 @@ export interface Text {
     userId: string;
     title: string;
     content: string;
+    position: number;
     createdAt: string; // ISO string
+    grammar?: {
+        words: Array<{ word: string, type: string }>;
+        analyzedAt: string;
+    };
 }
 
 export interface DictionaryEntry {

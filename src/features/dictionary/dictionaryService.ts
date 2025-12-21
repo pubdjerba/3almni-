@@ -1,29 +1,27 @@
 import { db } from '../../lib/firebase';
-import { collection, addDoc, getDocs, query, where, Timestamp } from 'firebase/firestore';
+import { collection, addDoc, getDocs, query, where, Timestamp, updateDoc, doc } from 'firebase/firestore';
 import type { DictionaryEntry } from '../../types';
 
 const DICTIONARY_COLLECTION = 'dictionary';
-const MOCK_USER_ID = 'student_demo_1';
 
 export const dictionaryService = {
-    async addEntry(entry: Omit<DictionaryEntry, 'id' | 'userId' | 'createdAt'>): Promise<string> {
+    async addEntry(userId: string, entry: Omit<DictionaryEntry, 'id' | 'userId' | 'createdAt'>): Promise<string> {
         try {
             // Check for duplicates
             const q = query(
                 collection(db, DICTIONARY_COLLECTION),
-                where('userId', '==', MOCK_USER_ID),
+                where('userId', '==', userId),
                 where('term', '==', entry.term.toLowerCase().trim())
             );
             const snapshots = await getDocs(q);
 
             if (!snapshots.empty) {
-                // Return existing ID if duplicate (logic can be refined to update or link)
                 return snapshots.docs[0].id;
             }
 
             const docRef = await addDoc(collection(db, DICTIONARY_COLLECTION), {
                 ...entry,
-                userId: MOCK_USER_ID,
+                userId: userId,
                 term: entry.term.toLowerCase().trim(),
                 createdAt: Timestamp.now()
             });
@@ -31,6 +29,51 @@ export const dictionaryService = {
         } catch (error) {
             console.error("Error adding dictionary entry: ", error);
             throw error;
+        }
+    },
+
+    async getEntries(userId: string): Promise<DictionaryEntry[]> {
+        try {
+            const q = query(collection(db, DICTIONARY_COLLECTION), where('userId', '==', userId));
+            const snap = await getDocs(q);
+            return snap.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data(),
+                createdAt: doc.data().createdAt?.toDate().toISOString()
+            } as DictionaryEntry));
+        } catch (error) {
+            console.error("Error fetching dictionary:", error);
+            throw error;
+        }
+    },
+
+    async updateEntry(entryId: string, updates: Partial<DictionaryEntry>): Promise<void> {
+        try {
+            await updateDoc(doc(db, DICTIONARY_COLLECTION, entryId), updates);
+        } catch (error) {
+            console.error("Error updating dictionary entry:", error);
+            throw error;
+        }
+    },
+
+    async getEntryByTerm(userId: string, term: string): Promise<DictionaryEntry | null> {
+        try {
+            const q = query(
+                collection(db, DICTIONARY_COLLECTION),
+                where('userId', '==', userId),
+                where('term', '==', term.toLowerCase().trim())
+            );
+            const snaps = await getDocs(q);
+            if (snaps.empty) return null;
+            const doc = snaps.docs[0];
+            return {
+                id: doc.id,
+                ...doc.data(),
+                createdAt: doc.data().createdAt?.toDate().toISOString()
+            } as DictionaryEntry;
+        } catch (error) {
+            console.error("Error fetching entry by term:", error);
+            return null;
         }
     },
 

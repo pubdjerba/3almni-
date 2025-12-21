@@ -4,6 +4,7 @@ import Home from './pages/Home';
 import Library from './pages/Library';
 import Reader from './pages/Reader';
 import Flashcards from './pages/Flashcards';
+import Dictionary from './pages/Dictionary';
 import { AuthProvider } from './context/AuthContext';
 import Login from './pages/Login';
 import SignUp from './pages/SignUp';
@@ -36,6 +37,11 @@ function App() {
             <Route path="flashcards" element={
               <ProtectedRoute>
                 <Flashcards />
+              </ProtectedRoute>
+            } />
+            <Route path="dictionary" element={
+              <ProtectedRoute>
+                <Dictionary />
               </ProtectedRoute>
             } />
             <Route path="profile" element={
